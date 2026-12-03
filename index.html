@@ -1180,7 +1180,7 @@ $('allA').onclick=function(){setAll('a')};
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!bg.hidden)closeS()});
 })();
 </script>
-<script>var _qd=doWa;doWa=function(t){try{window.QS&&QS.send()}catch(e){console.error(e)}return _qd(t)}</script>
+<script>var _qd=doWa;doWa=function(t){try{window.QS&&QS.send().catch(function(e){alert('تعذر إرسال إشعار أولياء الأمور: '+(e&&e.message||e))})}catch(e){console.error(e)}return _qd(t)}</script>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import{getAuth,signInWithEmailAndPassword}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
@@ -1209,7 +1209,7 @@ window.QS={async send(){
  const r=await fetch('https://api.onesignal.com/notifications?c=push',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Key '+OS_KEY},
   body:JSON.stringify({app_id:OS_APP,target_channel:'push',filters:[{field:'tag',key:'branch_'+curB,relation:'=',value:'1'}],
    headings:{ar:'طلاب مدرسة القرآن',en:'طلاب مدرسة القرآن'},contents:{ar:body,en:body},url:APP_URL+'#'+curB})});
- if(!r.ok)console.error('OneSignal',await r.text());
+ const tx=await r.text();if(!r.ok)throw new Error('OneSignal '+r.status+' '+tx);try{const j=JSON.parse(tx);if(j.errors)alert('تنبيه الإشعار: '+JSON.stringify(j.errors))}catch(e){}
 }};
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script></body>
